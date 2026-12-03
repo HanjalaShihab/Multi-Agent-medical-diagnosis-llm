@@ -1,0 +1,16 @@
+[STREAM] 7b on GPU 1 - profile=Fast - 2026-12-01T12:55:57.6028084+06:00
+[RUN] gpu_fast_7b_medqa  2026-12-01T12:55:57.6303420+06:00  log=C:\Users\DSLAB\Downloads\Multi-Agent-medical-diagnosis-llm\pilot\logs\gpu_parallel_all_6b7b\7b\gpu_fast_7b_medqa.log
+Backend: hf | cases: 300 of 300 | cells: ['H0', 'H1', 'H2', 'H3', 'H4', 'H5', 'SYC']
+
+=== H0: One model, one prompt, temperature 0. Consensus collapse control.
+
+H0 r1 a1 Qwen/Qwen2.5-7B-Instruct:   0%|          | 0/300 [00:00<?, ?it/s]
+H0 r1 a1 Qwen/Qwen2.5-7B-Instruct:   1%|1         | 4/300 [00:04<06:05,  1.23s/it]
+H0 r1 a1 Qwen/Qwen2.5-7B-Instruct:   2%|2         | 6/300 [00:05<04:05,  1.20it/s]
+H0 r1 a1 Qwen/Qwen2.5-7B-Instruct:   5%|4         | 14/300 [00:05<01:21,  3.52it/s]
+H0 r1 a1 Qwen/Qwen2.5-7B-Instruct:   9%|8         | 26/300 [00:06<00:36,  7.48it/s]
+H0 r1 a1 Qwen/Qwen2.5-7B-Instruct:  14%|#4        | 43/300 [00:06<00:18, 13.58it/s]
+H0 r1 a1 Qwen/Qwen2.5-7B-Instruct:  16%|#5        | 47/300 [00:07<00:19, 12.76it/s]
+H0 r1 a1 Qwen/Qwen2.5-7B-Instruct:  20%|##        | 61/300 [00:07<00:13, 17.49it/s]
+H0 r1 a1 Qwen/Qwen2.5-7B-Instruct:  21%|##1       | 64/300 [00:07<00:15, 14.95it/s]
+H0 r1 a1 Qwen/Qwen2.5-7B-Instruct:  22%|##2       | 66/300 [00:08<00:23, 10.00it/s]^C

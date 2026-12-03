@@ -1,0 +1,37 @@
+[STREAM] 6b on GPU 0 - profile=Fast - 2026-12-01T12:55:57.5792940+06:00
+[RUN] gpu_fast_6b_medqa  2026-12-01T12:55:57.5988103+06:00  log=C:\Users\DSLAB\Downloads\Multi-Agent-medical-diagnosis-llm\pilot\logs\gpu_parallel_all_6b7b\6b\gpu_fast_6b_medqa.log
+Backend: hf | cases: 300 of 300 | cells: ['H0', 'H1', 'H2', 'H3', 'H4', 'H5', 'SYC']
+
+=== H0: One model, one prompt, temperature 0. Consensus collapse control.
+
+H0 r1 a1 01-ai/Yi-1.5-6B-Chat:   0%|          | 0/300 [00:00<?, ?it/s]
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s][A
+
+Loading weights:   0%|          | 1/291 [00:00<02:40,  1.80it/s][A
+
+Loading weights:   1%|          | 2/291 [00:01<02:45,  1.74it/s][A
+
+Loading weights:   1%|1         | 4/291 [00:01<01:15,  3.82it/s][A
+
+Loading weights:   2%|1         | 5/291 [00:01<01:01,  4.69it/s][A
+
+Loading weights:   2%|2         | 6/291 [00:01<00:51,  5.55it/s][A
+
+Loading weights:   4%|4         | 13/291 [00:01<00:18, 15.20it/s][A
+
+Loading weights:   5%|5         | 15/291 [00:01<00:20, 13.49it/s][A
+
+Loading weights:   8%|7         | 22/291 [00:02<00:13, 20.47it/s][A
+
+Loading weights:   9%|8         | 25/291 [00:02<00:14, 18.53it/s][A
+
+Loading weights:  11%|#         | 31/291 [00:02<00:11, 22.13it/s][A
+
+Loading weights:  12%|#1        | 34/291 [00:02<00:13, 19.64it/s][A
+
+Loading weights:  14%|#3        | 40/291 [00:02<00:10, 23.18it/s][A
+
+Loading weights:  15%|#4        | 43/291 [00:03<00:12, 20.57it/s][A
+
+Loading weights:  17%|#6        | 49/291 [00:03<00:10, 23.59it/s][A^C

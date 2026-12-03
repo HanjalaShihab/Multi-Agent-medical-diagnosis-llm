@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     One command, unattended: run all ten full GPU audits (6B + 7B x 5 datasets).
 
@@ -41,11 +41,12 @@ Set-Location (Split-Path -Parent $PSScriptRoot)
 $env:HF_HUB_OFFLINE = "1"
 $env:TRANSFORMERS_OFFLINE = "1"
 $env:PYTHONUNBUFFERED = "1"
+$env:CUDA_VISIBLE_DEVICES = "0,1"
 
 $prefix = if ($Fast) { "gpu_fast" } else { "gpu" }
 $pattern = if ($Fast) { 'gpu_fast_[67]b_*' } else { 'gpu_[67]b_*' }
-$models = @("6b", "7b")
-$datasets = @("pubmedqa", "medqa", "medmcqa", "mmlu_med", "medxpertqa")
+$models = @("7b", "6b")
+$datasets = @("medqa", "medmcqa", "mmlu_med", "medxpertqa", "pubmedqa")
 
 # Preflight: fail early with an actionable message instead of ten dead runs.
 foreach ($d in $datasets) {
@@ -96,3 +97,5 @@ foreach ($m in $models) {
 Write-Host "`n[SUMMARY] $(Get-Date -Format o) elapsed=$((Get-Date) - $started)" -ForegroundColor Cyan
 $summary | ForEach-Object { Write-Host "  $_" }
 Write-Host "Logs: $logDir | Summaries: results_summary/" -ForegroundColor Cyan
+
+

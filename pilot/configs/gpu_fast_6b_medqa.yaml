@@ -1,4 +1,4 @@
-run_name: gpu_fast_6b_medqa
+﻿run_name: gpu_fast_6b_medqa
 seed: 13
 data:
   dataset: medqa
@@ -25,10 +25,13 @@ team:
   temperature: 0.7
   forecast_temperature: 0.0
   top_p: 1.0
-  max_new_tokens: 128
+  max_new_tokens: 256
   rounds: 2
 cells:
+- H0
 - H1
+- H2
+- H3
 - H4
 - H5
 - SYC
@@ -46,3 +49,5 @@ analysis:
   p2_delta_threshold: 0.1
   oracle_abs_threshold: 0.05
 output_dir: results/gpu_fast_6b_medqa
+
+

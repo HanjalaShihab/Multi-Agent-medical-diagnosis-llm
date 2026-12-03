@@ -175,6 +175,108 @@ class HFBackend(Backend):
             latency_s=time.perf_counter() - start,
         )
 
+    def generate_batch(self, requests: list[GenerateRequest]) -> list[GenerateResult]:
+        """Decode several prompts in one padded batch.
+
+        A single 7B decode stream leaves most of a small GPU idle, so batching
+        is the main throughput lever. Requests in a group must share model and
+        sampling settings; the runner guarantees that. On CUDA OOM the batch is
+        halved and retried, so a too-large setting degrades instead of failing.
+        """
+        if not requests:
+            return []
+        if len(requests) == 1:
+            return [self.generate(requests[0])]
+
+        import torch
+
+        first = requests[0]
+        for req in requests[1:]:
+            if (
+                (req.model or self.model_name) != (first.model or self.model_name)
+                or float(req.temperature) != float(first.temperature)
+                or float(req.top_p) != float(first.top_p)
+                or int(req.max_new_tokens) != int(first.max_new_tokens)
+            ):
+                # Mixed settings: keep semantics exact by falling back.
+                return [self.generate(req) for req in requests]
+
+        start = time.perf_counter()
+        model, tokenizer = self.pool.get(first.model or self.model_name)
+        prompts = []
+        for req in requests:
+            try:
+                prompts.append(
+                    tokenizer.apply_chat_template(
+                        req.messages, tokenize=False, add_generation_prompt=True
+                    )
+                )
+            except Exception:
+                prompts.append(
+                    "\n\n".join(
+                        f"{m['role'].upper()}: {m['content']}" for m in req.messages
+                    )
+                    + "\n\nASSISTANT:"
+                )
+
+        # Left padding keeps every real token at the right edge, which is what
+        # decoder-only generation requires.
+        previous_side = tokenizer.padding_side
+        tokenizer.padding_side = "left"
+        try:
+            inputs = tokenizer(prompts, return_tensors="pt", padding=True)
+        finally:
+            tokenizer.padding_side = previous_side
+
+        device = getattr(model, "device", None)
+        if device is None:
+            try:
+                device = next(model.parameters()).device
+            except StopIteration:
+                device = "cpu"
+        inputs = {k: v.to(device) for k, v in inputs.items()}
+
+        do_sample = float(first.temperature) > 0
+        gen_kwargs: dict[str, Any] = {
+            "max_new_tokens": int(first.max_new_tokens),
+            "do_sample": do_sample,
+            "pad_token_id": tokenizer.pad_token_id or tokenizer.eos_token_id,
+        }
+        if do_sample:
+            gen_kwargs["temperature"] = max(float(first.temperature), 1e-5)
+            gen_kwargs["top_p"] = float(first.top_p)
+
+        if first.seed is not None:
+            torch.manual_seed(int(first.seed))
+            if torch.cuda.is_available():
+                torch.cuda.manual_seed_all(int(first.seed))
+
+        try:
+            with torch.inference_mode():
+                output = model.generate(**inputs, **gen_kwargs)
+        except Exception as exc:  # pragma: no cover - hardware dependent
+            if "out of memory" in str(exc).lower() and len(requests) > 1:
+                try:
+                    torch.cuda.empty_cache()
+                except Exception:
+                    pass
+                mid = len(requests) // 2
+                return self.generate_batch(requests[:mid]) + self.generate_batch(
+                    requests[mid:]
+                )
+            raise
+
+        width = int(inputs["input_ids"].shape[1])
+        elapsed = time.perf_counter() - start
+        return [
+            GenerateResult(
+                text=tokenizer.decode(row[width:], skip_special_tokens=True).strip(),
+                model=first.model or self.model_name,
+                latency_s=elapsed / len(requests),
+            )
+            for row in output
+        ]
+
     def close(self) -> None:
         self.pool._cache.clear()
         gc.collect()

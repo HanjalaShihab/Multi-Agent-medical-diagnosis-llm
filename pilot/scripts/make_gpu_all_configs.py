@@ -46,7 +46,8 @@ def build(
         "backend": {
             "type": "hf",
             "hf": {
-                "device_map": "auto",
+                # 7B must be pinned: "auto" offloads Qwen 7B to CPU/disk on a 6 GB card.
+                "device_map": "cuda:0" if model_tag == "7b" else "auto",
                 "dtype": "auto",
                 "load_in_4bit": True,
                 "max_loaded_models": 1,

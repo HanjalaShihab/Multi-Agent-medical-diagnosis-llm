@@ -300,6 +300,46 @@ DATASET=pubmedqa LIMIT=60 CELLS=H1,H4,H5,SYC bash scripts/run_pilot.sh
 The wrapper prepares `data/cases/<dataset>_300.jsonl` (the path in the config)
 and then runs it. `LIMIT` and `CELLS` are forwarded to the run command.
 
+**Fast 7B-only sweep (current).** Use both GPUs for 7B: the full PubMedQA run
+starts first on GPU 1, while the two support datasets run on GPU 0:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\run_gpu_7b_only.ps1
+```
+
+- `pubmed` lane: `gpu_fast_7b_pubmedqa` — **300 cases, all seven cells, full
+  abstract sections**. PubMedQA is not cut or divided.
+- `support` lane: `gpu_fast_7b_medqa`, `gpu_fast_7b_medmcqa` — the
+  pre-registered support cells `H1,H4,H5,SYC` only.
+- Every lane uses `--resume`; both children use `-NoNewWindow`, so progress is
+  live in the same VS Code terminal. Copies go to `logs/gpu_7b_only/<lane>/`.
+- 7B uses `device_map: cuda:0` and a 128-token answer cap. The parser salvages
+  `answer`, `confidence`, `distribution` and `forecast` from truncated JSON;
+  only the long rationale is cut, which is not used by the metrics.
+
+**Later 6B + 7B sweep.** The original two-model launcher is kept for when you
+run 6B:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\run_gpu_parallel_6b7b.ps1
+```
+
+That script still runs three datasets (`pubmedqa`, `medqa`, `medmcqa`) with 6B on
+GPU 0 and 7B on GPU 1. The 6B configs keep the 256-token budget that Yi needs.
+
+Check that records are real (not error rows) at any time:
+
+```bash
+python scripts/check_gpu_parallel_health.py
+```
+
+If older runs contain error rows from the failed loader/parser settings, repair
+them before relaunching:
+
+```bash
+python scripts/repair_jsonl_records.py --all-fast
+```
+
 **Cheaper first pass.** Before a full sweep:
 
 ```bash

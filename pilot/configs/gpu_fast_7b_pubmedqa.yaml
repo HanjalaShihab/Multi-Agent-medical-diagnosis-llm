@@ -1,4 +1,4 @@
-run_name: gpu_fast_7b_pubmedqa
+﻿run_name: gpu_fast_7b_pubmedqa
 seed: 13
 data:
   dataset: pubmedqa
@@ -49,3 +49,5 @@ analysis:
   p2_delta_threshold: 0.1
   oracle_abs_threshold: 0.05
 output_dir: results/gpu_fast_7b_pubmedqa
+
+

@@ -85,6 +85,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         cfg["data"]["path"] = args.data
     if args.out:
         cfg["output_dir"] = args.out
+    if args.batch:
+        cfg["backend"].setdefault("hf", {})["batch_size"] = int(args.batch)
 
     data_path = _resolve(cfg["data"].get("path"), config_path)
     if data_path is None or not Path(data_path).exists():
@@ -234,6 +236,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cells", default=None, help="comma-separated subset, e.g. H1,H4")
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--backend", default=None, choices=["mock", "hf", "ollama"])
+    p.add_argument(
+        "--batch",
+        type=int,
+        default=None,
+        help="prompts decoded per forward pass (overrides backend.hf.batch_size; 1 = sequential)",
+    )
     p.add_argument("--resume", action="store_true")
     p.add_argument("--no-analyze", action="store_true")
     p.set_defaults(func=cmd_run)

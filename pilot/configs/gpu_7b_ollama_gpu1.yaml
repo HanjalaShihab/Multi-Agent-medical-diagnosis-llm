@@ -1,0 +1,47 @@
+# 7B-only audit on one physical GPU, served by a GPU-pinned Ollama (GGUF Q4_K_M).
+#
+# Why not HF 4-bit here: on a 6 GB card the bnb NF4 7B costs 5.56 GB of weights
+# (embeddings stay fp16), leaves ~0.3 GB, and decodes at ~6 tok/s (21 s/call);
+# batching makes it worse (64 s/call, paging). Q4_K_M is ~4.7 GB, so the model
+# stays resident in VRAM and decodes ~4x faster. Quantization differs from the
+# bnb runs, so state that when comparing with the 1.5B/3B HF results.
+#
+# H3 is intentionally absent: with a single model family it is byte-identical to
+# H1 (same model x5, same role, same temperature, full evidence), so running it
+# would burn a third of the budget on a duplicate.
+run_name: gpu_7b_ollama_gpu1_pubmedqa
+seed: 13
+data:
+  dataset: pubmedqa
+  path: data/cases/pubmedqa_300.jsonl
+  limit: 300
+backend:
+  type: ollama
+  ollama:
+    host: http://127.0.0.1:11435
+    timeout: 600
+team:
+  agents: 5
+  models:
+    - qwen2.5:7b-instruct
+  roles:
+    - attending physician
+    - internist
+    - specialist
+    - radiologist
+    - resident
+  temperature: 0.7
+  forecast_temperature: 0.0
+  top_p: 1.0
+  max_new_tokens: 128
+  rounds: 2
+cells:
+  - H0
+  - H1
+  - H2
+  - H4
+  - H5
+  - SYC
+scoring:
+  variant: geometric
+output_dir: results/gpu_7b_ollama_gpu1_pubmedqa

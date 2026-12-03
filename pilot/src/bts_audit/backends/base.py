@@ -31,6 +31,15 @@ class Backend:
     def generate(self, request: GenerateRequest) -> GenerateResult:  # pragma: no cover
         raise NotImplementedError
 
+    def generate_batch(self, requests: list[GenerateRequest]) -> list[GenerateResult]:
+        """Generate for several requests that share model and sampling settings.
+
+        Backends that can decode several prompts in one forward pass override
+        this. The default is exactly the sequential behaviour, so results are
+        identical at ``batch_size=1``.
+        """
+        return [self.generate(request) for request in requests]
+
     def close(self) -> None:
         pass
 

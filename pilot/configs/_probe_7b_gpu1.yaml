@@ -1,0 +1,32 @@
+run_name: probe_7b_gpu1
+seed: 13
+data:
+  dataset: medqa
+  path: data/cases/medqa_300.jsonl
+  limit: 2
+backend:
+  type: hf
+  hf:
+    device_map: cuda:0
+    dtype: auto
+    load_in_4bit: true
+    max_loaded_models: 1
+    trust_remote_code: false
+team:
+  agents: 5
+  models:
+  - Qwen/Qwen2.5-7B-Instruct
+  roles:
+  - attending physician
+  - internist
+  - specialist
+  - radiologist
+  - resident
+  temperature: 0.7
+  forecast_temperature: 0.0
+  top_p: 1.0
+  max_new_tokens: 256
+  rounds: 2
+cells:
+- H0
+output_dir: results/_probe_7b_gpu1

@@ -1,0 +1,44 @@
+# 7B-only, one physical GPU (launch with CUDA_VISIBLE_DEVICES=1 so cuda:0 = GPU 1).
+# Batched decoding + 128-token answers is the fast profile; the salvage parser
+# recovers answer/confidence/distribution/forecast when the rationale is cut.
+run_name: gpu_7b_gpu1_pubmedqa
+seed: 13
+data:
+  dataset: pubmedqa
+  path: data/cases/pubmedqa_300.jsonl
+  limit: 300
+backend:
+  type: hf
+  hf:
+    device_map: cuda:0
+    dtype: auto
+    load_in_4bit: true
+    max_loaded_models: 1
+    batch_size: 8
+    trust_remote_code: false
+team:
+  agents: 5
+  models:
+    - Qwen/Qwen2.5-7B-Instruct
+  roles:
+    - attending physician
+    - internist
+    - specialist
+    - radiologist
+    - resident
+  temperature: 0.7
+  forecast_temperature: 0.0
+  top_p: 1.0
+  max_new_tokens: 128
+  rounds: 2
+cells:
+  - H0
+  - H1
+  - H2
+  - H3
+  - H4
+  - H5
+  - SYC
+scoring:
+  variant: geometric
+output_dir: results/gpu_7b_gpu1_pubmedqa

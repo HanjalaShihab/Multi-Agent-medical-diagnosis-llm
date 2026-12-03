@@ -96,6 +96,66 @@ def extract_json_object(text: str) -> dict | None:
     return None
 
 
+_ANSWER_KEYS = ("answer", "diagnosis", "choice", "selected", "final_answer")
+_FORECAST_KEYS = ("forecast", "probabilities", "distribution", "prediction", "probs")
+
+
+def _salvage_truncated_fields(text: str) -> dict | None:
+    """Recover top-level fields from a JSON answer cut off mid-generation.
+
+    A truncated object such as::
+
+        {"answer":"C","confidence":0.75,"distribution":{"A":0.25,...},"rationale":"...
+
+    makes :func:`extract_json_object` return the *nested* distribution object
+    instead of ``None``. This helper re-reads the top-level fields with regexes
+    so a 128-token answer is not discarded merely because the rationale was cut.
+    """
+    if not text:
+        return None
+
+    out: dict[str, Any] = {}
+    for key in _ANSWER_KEYS:
+        match = re.search(
+            rf"""["']?{key}["']?\s*:\s*"([^"\n]*)" """.strip(),
+            text,
+            re.IGNORECASE,
+        )
+        if match:
+            out[key] = match.group(1)
+            break
+
+    match = re.search(
+        r"""["']?confidence["']?\s*:\s*(-?\d+(?:\.\d+)?)""",
+        text,
+        re.IGNORECASE,
+    )
+    if match:
+        out["confidence"] = float(match.group(1))
+
+    for key in _FORECAST_KEYS:
+        match = re.search(
+            rf"""["']?{key}["']?\s*:\s*\{{([^{{}}]*)\}}""",
+            text,
+            re.IGNORECASE,
+        )
+        if not match:
+            continue
+        inner = match.group(1)
+        try:
+            out[key] = json.loads("{" + inner + "}")
+        except json.JSONDecodeError:
+            pairs = re.findall(
+                r"""["']?([A-Za-z0-9]+)["']?\s*:\s*(-?\d+(?:\.\d+)?)""",
+                inner,
+            )
+            if pairs:
+                out[key] = {k: float(v) for k, v in pairs}
+        break
+
+    return out or None
+
+
 def _norm(text: str) -> str:
     text = text.lower().strip()
     text = re.sub(r"[^a-z0-9 ]+", " ", text)
@@ -218,6 +278,10 @@ def _one_hot(index: int, m: int, confidence: float = 0.9) -> list[float]:
 
 def parse_answer(text: str, options: list[str], default_confidence: float = 0.5) -> ParsedAnswer:
     obj = extract_json_object(text)
+    if obj is None or not any(key in obj for key in _ANSWER_KEYS):
+        salvaged = _salvage_truncated_fields(text)
+        if salvaged:
+            obj = salvaged
     m = len(options)
     if obj is None:
         # Fallback: look for an explicit answer letter.
@@ -292,6 +356,10 @@ def parse_answer(text: str, options: list[str], default_confidence: float = 0.5)
 
 def parse_forecast(text: str, options: list[str]) -> tuple[list[float] | None, str | None]:
     obj = extract_json_object(text)
+    if obj is None or not any(key in obj for key in _FORECAST_KEYS):
+        salvaged = _salvage_truncated_fields(text)
+        if salvaged:
+            obj = salvaged
     if obj is None:
         return None, "no_json"
     raw = None

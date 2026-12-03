@@ -1,4 +1,4 @@
-run_name: gpu_fast_7b_medmcqa
+﻿run_name: gpu_fast_7b_medmcqa
 seed: 13
 data:
   dataset: medmcqa
@@ -28,7 +28,10 @@ team:
   max_new_tokens: 128
   rounds: 2
 cells:
+- H0
 - H1
+- H2
+- H3
 - H4
 - H5
 - SYC
@@ -46,3 +49,5 @@ analysis:
   p2_delta_threshold: 0.1
   oracle_abs_threshold: 0.05
 output_dir: results/gpu_fast_7b_medmcqa
+
+

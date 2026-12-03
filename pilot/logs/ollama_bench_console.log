@@ -1,0 +1,11 @@
+[SRV] starting ollama serve on port 11435, GPU 1 only
+      index, memory.used [MiB], memory.total [MiB]
+      0, 340 MiB, 6144 MiB
+      1, 134 MiB, 6144 MiB
+call 1/4: 38.68s  {"answer":"B","confidence":0.62,"distribution":{"A":0.10,"B":0.62,"C":0.18,"D":0.10},"rationale":"The evidence shows that bile duct sludge and bile du
+call 2/4:  4.88s  {"answer":"B","confidence":0.62,"distribution":{"A":0.10,"B":0.62,"C":0.18,"D":0.10},"rationale":"The evidence shows that patient outcomes, including 
+call 3/4:  2.89s  {"answer":"B","confidence":0.62,"distribution":{"A":0.10,"B":0.62,"C":0.18,"D":0.10},"rationale":"The evidence suggests that smoking and waist circumf
+call 4/4:  3.86s  {"answer":"B","confidence":0.62,"distribution":{"A":0.10,"B":0.62,"C":0.18,"D":0.10},"rationale":"The evidence shows a strong association between pare
+resident: qwen2.5:7b-instruct 5.15 GB total, 4.49 GB in VRAM
+
+mean 12.58s/call -> 22.5k calls ~ 78.6 h

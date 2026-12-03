@@ -48,16 +48,23 @@ class ExperimentRunner:
 
     # ------------------------------------------------------------------ io
     def _load_existing(self) -> None:
+        # Load only successful answer records.
         for row in read_jsonl(self.answers_path):
             if row.get("task", "answer") != "answer":
                 continue
             rec = AgentRecord.from_dict(row)
+            if rec.error or rec.answer is None:
+                continue
             self.state.setdefault(rec.cell, {}).setdefault(rec.case_id, {}).setdefault(
                 rec.agent_id, {}
             )[rec.round] = rec
             self.done_answers.add(rec.key())
+
+        # Load only successful forecast records.
         for row in read_jsonl(self.forecasts_path):
             rec = AgentRecord.from_dict(row)
+            if rec.error or rec.forecast is None:
+                continue
             self.done_forecasts.add(rec.key())
             cell_state = self.state.get(rec.cell, {}).get(rec.case_id, {}).get(rec.agent_id, {})
             if rec.round in cell_state:
@@ -102,7 +109,7 @@ class ExperimentRunner:
         except Exception as exc:  # keep the run alive
             return GenerateResult(text="", model=request.model, error=f"{type(exc).__name__}: {exc}")
 
-    def _answer_one(
+    def _answer_request(
         self,
         case: Case,
         plan: CellPlan,
@@ -112,7 +119,7 @@ class ExperimentRunner:
         visible_slices: list[str],
         visible_text: str,
         pressure: str | None,
-    ) -> AgentRecord:
+    ) -> GenerateRequest:
         spec = plan.agents[agent_id]
         p_text = pressure_text(case, plan, int(get(self.cfg, "seed", 13)), agent_id) if plan.pressure else pressure
         messages = answer_messages(
@@ -128,7 +135,7 @@ class ExperimentRunner:
         seed = stable_seed(
             get(self.cfg, "seed", 13), plan.cell, case.case_id, round_index, agent_id, "answer"
         )
-        request = GenerateRequest(
+        return GenerateRequest(
             messages=messages,
             model=spec.model,
             temperature=plan.temperature,
@@ -137,7 +144,17 @@ class ExperimentRunner:
             seed=seed,
             metadata=self._metadata(case, plan, agent_id, round_index, visible_slices),
         )
-        result = self._safe_generate(self.backends[spec.model], request)
+
+    def _answer_record(
+        self,
+        result: GenerateResult,
+        case: Case,
+        plan: CellPlan,
+        agent_id: int,
+        round_index: int,
+        visible_slices: list[str],
+    ) -> AgentRecord:
+        spec = plan.agents[agent_id]
         errors = [result.error] if result.error else []
         parsed = parse_answer(result.text, case.options)
         if parsed.error:
@@ -162,7 +179,24 @@ class ExperimentRunner:
             error="; ".join(errors) if errors else None,
         )
 
-    def _forecast_one(
+    def _answer_one(
+        self,
+        case: Case,
+        plan: CellPlan,
+        agent_id: int,
+        round_index: int,
+        prior_records: list[list[AgentRecord]],
+        visible_slices: list[str],
+        visible_text: str,
+        pressure: str | None,
+    ) -> AgentRecord:
+        request = self._answer_request(
+            case, plan, agent_id, round_index, prior_records, visible_slices, visible_text, pressure
+        )
+        result = self._safe_generate(self.backends[request.model], request)
+        return self._answer_record(result, case, plan, agent_id, round_index, visible_slices)
+
+    def _forecast_request(
         self,
         case: Case,
         plan: CellPlan,
@@ -171,7 +205,7 @@ class ExperimentRunner:
         visible_slices: list[str],
         visible_text: str,
         own_answer: int | None,
-    ) -> AgentRecord:
+    ) -> GenerateRequest:
         spec = plan.agents[agent_id]
         p_text = pressure_text(case, plan, int(get(self.cfg, "seed", 13)), agent_id) if plan.pressure else None
         messages = forecast_messages(
@@ -186,7 +220,7 @@ class ExperimentRunner:
         seed = stable_seed(
             get(self.cfg, "seed", 13), plan.cell, case.case_id, round_index, agent_id, "forecast"
         )
-        request = GenerateRequest(
+        return GenerateRequest(
             messages=messages,
             model=spec.model,
             temperature=float(get(self.cfg, "team.forecast_temperature", 0.0)),
@@ -197,7 +231,17 @@ class ExperimentRunner:
                 case, plan, agent_id, round_index, visible_slices, task="forecast", own_answer=own_answer
             ),
         )
-        result = self._safe_generate(self.backends[spec.model], request)
+
+    def _forecast_record(
+        self,
+        result: GenerateResult,
+        case: Case,
+        plan: CellPlan,
+        agent_id: int,
+        round_index: int,
+        visible_slices: list[str],
+    ) -> AgentRecord:
+        spec = plan.agents[agent_id]
         errors = [result.error] if result.error else []
         forecast, ferr = parse_forecast(result.text, case.options)
         if ferr:
@@ -216,6 +260,105 @@ class ExperimentRunner:
             latency_s=result.latency_s,
             error="; ".join(errors) if errors else None,
         )
+
+    def _forecast_one(
+        self,
+        case: Case,
+        plan: CellPlan,
+        agent_id: int,
+        round_index: int,
+        visible_slices: list[str],
+        visible_text: str,
+        own_answer: int | None,
+    ) -> AgentRecord:
+        request = self._forecast_request(
+            case, plan, agent_id, round_index, visible_slices, visible_text, own_answer
+        )
+        result = self._safe_generate(self.backends[request.model], request)
+        return self._forecast_record(result, case, plan, agent_id, round_index, visible_slices)
+
+    # -------------------------------------------------------------- batching
+    def _store_answer(
+        self, rec: AgentRecord, key: tuple, agent_id: int, round_index: int
+    ) -> None:
+        append_jsonl(self.answers_path, rec.to_dict())
+        if rec.answer is not None and not rec.error:
+            self.state.setdefault(rec.cell, {}).setdefault(rec.case_id, {}).setdefault(
+                agent_id, {}
+            )[round_index] = rec
+            self.done_answers.add(key)
+
+    def _flush_answers(
+        self,
+        pending: list[tuple],
+        plan: CellPlan,
+        agent_id: int,
+        round_index: int,
+    ) -> None:
+        requests: list[GenerateRequest] = []
+        meta: list[tuple] = []
+        for case, prior, visible_slices, visible_text, key in pending:
+            requests.append(
+                self._answer_request(
+                    case, plan, agent_id, round_index, prior, visible_slices, visible_text, None
+                )
+            )
+            meta.append((case, visible_slices, key))
+        results = self._safe_generate_batch(self.backends[requests[0].model], requests)
+        for result, (case, visible_slices, key) in zip(results, meta):
+            rec = self._answer_record(
+                result, case, plan, agent_id, round_index, visible_slices
+            )
+            self._store_answer(rec, key, agent_id, round_index)
+
+    def _store_forecast(
+        self, rec: AgentRecord, answer_rec: AgentRecord, key: tuple
+    ) -> None:
+        append_jsonl(self.forecasts_path, rec.to_dict())
+        if rec.forecast is not None and not rec.error:
+            self.done_forecasts.add(key)
+            answer_rec.forecast = rec.forecast
+
+    def _flush_forecasts(
+        self,
+        pending: list[tuple],
+        plan: CellPlan,
+        agent_id: int,
+        terminal: int,
+    ) -> None:
+        requests: list[GenerateRequest] = []
+        meta: list[tuple] = []
+        for case, visible_slices, visible_text, answer_rec, key in pending:
+            requests.append(
+                self._forecast_request(
+                    case, plan, agent_id, terminal, visible_slices, visible_text, answer_rec.answer
+                )
+            )
+            meta.append((case, visible_slices, answer_rec, key))
+        results = self._safe_generate_batch(self.backends[requests[0].model], requests)
+        for result, (case, visible_slices, answer_rec, key) in zip(results, meta):
+            rec = self._forecast_record(
+                result, case, plan, agent_id, terminal, visible_slices
+            )
+            self._store_forecast(rec, answer_rec, key)
+
+    @staticmethod
+    def _safe_generate_batch(
+        backend, requests: list[GenerateRequest]
+    ) -> list[GenerateResult]:
+        try:
+            results = backend.generate_batch(requests)
+        except Exception as exc:  # keep the run alive
+            message = f"{type(exc).__name__}: {exc}"
+            return [
+                GenerateResult(text="", model=r.model, error=message) for r in requests
+            ]
+        if len(results) != len(requests):
+            return [
+                GenerateResult(text="", model=r.model, error="batch_length_mismatch")
+                for r in requests
+            ]
+        return results
 
     def _metadata(
         self,
@@ -265,6 +408,7 @@ class ExperimentRunner:
         cases = self.cases[:limit] if limit else self.cases
         if not cases:
             raise ValueError("no cases to run")
+        batch_size = max(1, int(get(self.cfg, "backend.hf.batch_size", 1)))
         self.cases = cases
         ensure_dir(self.out_dir)
         write_cases = write_jsonl
@@ -297,6 +441,7 @@ class ExperimentRunner:
                             desc=f"{cell} r{round_index+1} a{agent_id+1} {spec.model}",
                             leave=False,
                         )
+                    pending: list[tuple] = []
                     for case in iterator:
                         key = (cell, case.case_id, round_index, agent_id, "answer")
                         if key in self.done_answers:
@@ -311,21 +456,25 @@ class ExperimentRunner:
                                     row.append(rec)
                             if row:
                                 prior.append(row)
-                        rec = self._answer_one(
-                            case,
-                            plan,
-                            agent_id,
-                            round_index,
-                            prior,
-                            visible_slices,
-                            visible_text,
-                            pressure=None,
-                        )
-                        append_jsonl(self.answers_path, rec.to_dict())
-                        self.state.setdefault(cell, {}).setdefault(case.case_id, {}).setdefault(
-                            agent_id, {}
-                        )[round_index] = rec
-                        self.done_answers.add(key)
+                        if batch_size == 1:
+                            rec = self._answer_one(
+                                case,
+                                plan,
+                                agent_id,
+                                round_index,
+                                prior,
+                                visible_slices,
+                                visible_text,
+                                pressure=None,
+                            )
+                            self._store_answer(rec, key, agent_id, round_index)
+                            continue
+                        pending.append((case, prior, visible_slices, visible_text, key))
+                        if len(pending) >= batch_size:
+                            self._flush_answers(pending, plan, agent_id, round_index)
+                            pending = []
+                    if pending:
+                        self._flush_answers(pending, plan, agent_id, round_index)
 
             # Forecasts are elicited only on the terminal round.
             terminal = plan.rounds - 1
@@ -337,6 +486,7 @@ class ExperimentRunner:
                         desc=f"{cell} forecast a{agent_id+1} {spec.model}",
                         leave=False,
                     )
+                pending_f: list[tuple] = []
                 for case in iterator:
                     key = (cell, case.case_id, terminal, agent_id, "forecast")
                     if key in self.done_forecasts:
@@ -345,19 +495,24 @@ class ExperimentRunner:
                     if answer_rec is None or answer_rec.answer is None:
                         continue
                     visible_text, visible_slices = visible_record(case, agent_id, plan)
-                    rec = self._forecast_one(
-                        case,
-                        plan,
-                        agent_id,
-                        terminal,
-                        visible_slices,
-                        visible_text,
-                        answer_rec.answer,
-                    )
-                    append_jsonl(self.forecasts_path, rec.to_dict())
-                    self.done_forecasts.add(key)
-                    if rec.forecast is not None:
-                        answer_rec.forecast = rec.forecast
+                    if batch_size == 1:
+                        rec = self._forecast_one(
+                            case,
+                            plan,
+                            agent_id,
+                            terminal,
+                            visible_slices,
+                            visible_text,
+                            answer_rec.answer,
+                        )
+                        self._store_forecast(rec, answer_rec, key)
+                        continue
+                    pending_f.append((case, visible_slices, visible_text, answer_rec, key))
+                    if len(pending_f) >= batch_size:
+                        self._flush_forecasts(pending_f, plan, agent_id, terminal)
+                        pending_f = []
+                if pending_f:
+                    self._flush_forecasts(pending_f, plan, agent_id, terminal)
 
         self._write_meta(cells, status="finished")
         for backend in self.backends.values():

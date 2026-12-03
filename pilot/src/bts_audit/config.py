@@ -27,6 +27,9 @@ DEFAULTS: dict[str, Any] = {
             "load_in_4bit": False,
             "trust_remote_code": False,
             "max_loaded_models": 1,
+            # Prompts decoded together per forward pass. 1 keeps the exact
+            # sequential behaviour; raise it on a small GPU to use the card.
+            "batch_size": 1,
         },
         "ollama": {
             "host": "http://localhost:11434",
