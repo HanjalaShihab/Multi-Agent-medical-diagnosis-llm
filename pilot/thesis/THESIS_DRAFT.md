@@ -229,11 +229,23 @@ Majority voting and confidence-based selection are the dominant implicit consens
 
 BTS belongs to the literature on eliciting truthful subjective reports without access to ground truth (Prelec, 2004). The peer-prediction logic scores an answer relative to the distribution that agents expected. Two terms are normally separated: an information term that rewards answers more frequent than expected, and a prediction term that rewards accurate forecasts of the group. The separation matters for auditing. If an apparent advantage disappears when the forecasts are replaced by the true empirical distribution, the signal was a by-product of forecast miscalibration rather than private information. This thesis uses that oracle replacement as a decisive check.
 
-Related ideas appear in proper scoring rules and conformal confidence estimation, but the audit question here is specific: does the BTS reward track correctness in a medical team, or does it track answer rarity? The distinction is sharpened by the absence of disease-prevalence labels in the selected benchmarks; no claim about disease rarity is made in this thesis.
+Recent work has brought BTS closer to language models, but not to the setting studied here. Mytsyk, Zhang and Krishnamurthy (2026) use BTS as a reward inside group-relative policy optimisation to reduce sycophancy in a single LLM, reporting a fall in answer-flip rate from 23% to 4% on a synthetic true/false benchmark. Goel (2025) asks whether surprisingly likely LLM responses are truthful, again without a medical multi-agent team. Two 2026 audits examine medical multi-agent systems directly: Zhu et al. (2026) catalogue false-consensus and other failure modes across medical MAS frameworks, while Joshi et al. (2026) show that larger debate councils can degrade medical reasoning. Chang et al. (2026) test mixed-vendor debate and find no reliable gain over single-model baselines, which is directly relevant to the model-heterogeneity cell H3. None of these studies uses BTS as an inference-time consensus rule, and none combines a formal degeneracy argument with pre-registered checks and an oracle-forecast ablation.
+
+**Table 2.3. Closest mechanism and audit work.**
+
+| Work | Setting | What it shows | What it leaves open |
+|---|---|---|---|
+| Mytsyk et al. (2026) | Single LLM, RL fine-tuning | BTS reward reduces sycophancy | No multi-agent team, no medical task, no consensus rule |
+| Goel (2025) | LLM response aggregation | Surprisingly-common principle can help truthfulness | No medical diagnosis, no BTS score decomposition |
+| Zhu et al. (2026) | Medical MAS audit | False consensus is a recurring failure | No peer-prediction mechanism or formal propositions |
+| Joshi et al. (2026) | Medical debate councils | More agents can hurt accuracy | No BTS or evidence-partition ladder |
+| Chang et al. (2026) | Mixed-vendor medical debate | Mixed vendors do not reliably help | H3 tested without BTS scoring |
+
+Related ideas also appear in proper scoring rules and conformal confidence estimation, but the audit question here is specific: does the BTS reward track correctness in a medical team, or does it track answer rarity? The distinction is sharpened by the absence of disease-prevalence labels in the selected benchmarks; no claim about disease rarity is made in this thesis.
 
 ### 2.4 Research gap
 
-The reviewed systems vary architectures and report accuracy, but they do not pre-register checks that separate truth from popularity, role effects, model effects, and evidence effects. The specific gap is a controlled audit of BTS as a consensus rule under shared versus private evidence in medical multi-agent question answering. Existing work also lacks a clean separation between genuine evidence heterogeneity and text-chunk ablation, and does not report an oracle-forecast ablation. This thesis addresses that gap with a small, reproducible pilot whose design allows the positive claim to fail.
+The reviewed systems vary architectures and report accuracy, but they do not pre-register checks that separate truth from popularity, role effects, model effects, and evidence effects. Recent audits of medical multi-agent systems and the application of BTS to single-model sycophancy narrow the surrounding space but do not close it: no reviewed study uses BTS as an inference-time consensus rule in a medical multi-agent team, and none combines formal degeneracy propositions with a controlled H0-H5 ladder and an oracle-forecast ablation. The specific gap is therefore a controlled audit of BTS as a consensus rule under shared versus private evidence in medical multi-agent question answering. Existing work also lacks a clean separation between genuine evidence heterogeneity and text-chunk ablation. This thesis addresses that gap with a small, reproducible pilot whose design allows the positive claim to fail.
 
 [PAGEBREAK]
 

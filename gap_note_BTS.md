@@ -16,7 +16,7 @@ Status: novelty checked on arXiv, Nov 2026. Re-run §8 before submission.
 | **2509.25184** *Incentive-Aligned Multi-Source LLM Summaries* | Multi-task peer prediction over conflicting sources; formal alignment guarantees | "Peer prediction for conflicting LLM evidence" — gone |
 | **2607.12985** *Resist and Update* | Separates pressure from evidence via source reliability; incentive-compatible reporting | "Distinguishing deference from sycophancy" — partly gone |
 
-**Not taken:** BTS × medical = 0 papers. BTS × multi-agent = 0 papers. Peer prediction × medical diagnosis = 0 papers.
+**Still not taken (refreshed Dec 2026):** BTS as an *inference-time consensus rule* in a multi-agent medical diagnosis team = 0 papers. BTS × medical = 0 papers. Peer prediction × medical diagnosis = 0 papers. BTS × LLM exists (2608.25267) but only as an RL reward for single-model sycophancy, not as a multi-agent consensus rule.
 
 So the *intersection* is empty. The question is whether it is empty because nobody thought of it (good) or because the assumptions fail (bad). It is mostly the second.
 
