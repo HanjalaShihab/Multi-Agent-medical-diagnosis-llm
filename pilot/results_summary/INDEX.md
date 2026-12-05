@@ -2,16 +2,24 @@
 
 Raw `answers.jsonl` / `forecasts.jsonl` stay local (git-ignored). This folder is the shareable, pushable part of the runs.
 
-## gpu_fast_7b_medmcqa - incomplete - run the same command with --resume
+## gpu_pubmedqa_2b_full - complete
 
-- copied: config_used.yaml, run_meta.json
+- copied: agent_scores.csv, cell_metrics.csv, config_used.yaml, metrics.json, predictions.json, report.md, run_meta.json
 
-## gpu_fast_7b_medqa - incomplete - run the same command with --resume
+## gpu_pubmedqa_3b_full - complete
 
-- copied: config_used.yaml, run_meta.json
+- copied: agent_scores.csv, cell_metrics.csv, config_used.yaml, metrics.json, predictions.json, report.md, run_meta.json
 
-## gpu_fast_7b_pubmedqa - incomplete - run the same command with --resume
+## ollama_6b_medqa - complete
 
-- copied: config_used.yaml, run_meta.json
+- copied: agent_scores.csv, cell_metrics.csv, config_used.yaml, metrics.json, predictions.json, report.md, run_meta.json
 
-No `cell_metrics.csv` found yet; re-run with --resume on the GPU PC.
+## ollama_6b_pubmedqa - complete
+
+- copied: agent_scores.csv, cell_metrics.csv, config_used.yaml, metrics.json, predictions.json, report.md, run_meta.json
+
+## Combined table
+
+`summary_all.csv`: 25 rows x 20 columns.
+
+Key columns: run, cell, n_cases, accuracy, selection_accuracy_majority, selection_accuracy_confidence, selection_accuracy_bts, selection_accuracy_proper, auc_score, auc_confidence, delta_auc, delta_auc_ci_lo, delta_auc_ci_hi, ece_confidence, agreement_rate, rho, rarity_premium, auc_oracle, delta_auc_oracle, oracle_reduction.

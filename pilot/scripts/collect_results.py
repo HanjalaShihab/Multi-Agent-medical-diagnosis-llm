@@ -56,8 +56,10 @@ def main() -> None:
     ap.add_argument("--out", default="results_summary", help="tracked output directory")
     ap.add_argument(
         "--pattern",
-        default="*",
-        help="run-folder name glob, e.g. 'gpu_pubmedqa_*_full'",
+        action="append",
+        default=None,
+        help="run-folder name glob; repeat to collect several, e.g. "
+             "'--pattern gpu_pubmedqa_2b_full --pattern ollama_6b_medqa'",
     )
     args = ap.parse_args()
 
@@ -74,9 +76,10 @@ def main() -> None:
         "",
     ]
 
-    run_dirs = sorted(p for p in src.glob(args.pattern) if p.is_dir())
+    patterns = args.pattern or ["*"]
+    run_dirs = sorted({p for pattern in patterns for p in src.glob(pattern) if p.is_dir()})
     if not run_dirs:
-        print(f"No run folders matched {src}/{args.pattern}")
+        print(f"No run folders matched {src}/{', '.join(patterns)}")
 
     for run_dir in run_dirs:
         dest = out / run_dir.name

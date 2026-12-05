@@ -1,7 +1,7 @@
 {
   "run_name": "gpu_pubmedqa_2b",
   "status": "finished",
-  "created_or_updated": "2026-11-26T03:14:28",
+  "created_or_updated": "2026-11-26T12:00:35",
   "backend": "hf",
   "n_cases": 300,
   "cells": [

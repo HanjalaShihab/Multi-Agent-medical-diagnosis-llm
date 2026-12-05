@@ -131,10 +131,18 @@ class HFBackend(Backend):
 
         start = time.perf_counter()
         model, tokenizer = self.pool.get(request.model or self.model_name)
+        template_kwargs: dict[str, Any] = {
+            "tokenize": False,
+            "add_generation_prompt": True,
+        }
+        if "qwen3" in (request.model or self.model_name).lower():
+            # Qwen3 defaults to thinking mode: with a short max_new_tokens budget
+            # it spends every token on <think> reasoning and never emits the
+            # JSON answer the harness parses. Disable thinking for this family.
+            template_kwargs["enable_thinking"] = False
+
         try:
-            prompt = tokenizer.apply_chat_template(
-                request.messages, tokenize=False, add_generation_prompt=True
-            )
+            prompt = tokenizer.apply_chat_template(request.messages, **template_kwargs)
         except Exception:
             # Base models often have no chat template. Fall back to a plain
             # role-prefixed transcript rather than failing the whole run.

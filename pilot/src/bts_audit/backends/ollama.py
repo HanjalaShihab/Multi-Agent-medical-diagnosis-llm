@@ -20,8 +20,9 @@ class OllamaBackend(Backend):
 
     def generate(self, request: GenerateRequest) -> GenerateResult:
         start = time.perf_counter()
+        model = request.model or self.model_name
         payload = {
-            "model": request.model or self.model_name,
+            "model": model,
             "messages": request.messages,
             "stream": False,
             "options": {
@@ -30,6 +31,10 @@ class OllamaBackend(Backend):
                 "num_predict": int(request.max_new_tokens),
             },
         }
+        if "qwen3" in model.lower():
+            # Otherwise Qwen3 spends the whole num_predict budget on <think>
+            # tokens and the harness sees no JSON answer.
+            payload["think"] = False
         if request.seed is not None:
             payload["options"]["seed"] = int(request.seed)
         data = json.dumps(payload).encode("utf-8")

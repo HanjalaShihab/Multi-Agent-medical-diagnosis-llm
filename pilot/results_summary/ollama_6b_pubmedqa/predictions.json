@@ -1,0 +1,121 @@
+{
+  "P1": {
+    "status": "consistent",
+    "agreement_rate": 1.0,
+    "score_variance": 0.0,
+    "auc": 0.5
+  },
+  "P2": {
+    "status": "consistent",
+    "delta": -0.13024690150786467,
+    "p": 0.0,
+    "direction": "anti_signal"
+  },
+  "P3": {
+    "status": "consistent",
+    "delta": -0.13734919189619843,
+    "p": 0.0,
+    "direction": "anti_signal"
+  },
+  "P4": {
+    "status": "consistent",
+    "delta": -0.13408769146491561,
+    "p": 0.0,
+    "direction": "null"
+  },
+  "P5": {
+    "status": "falsified",
+    "delta": -0.133111972618574,
+    "rho_H4": 0.538961038961039,
+    "rho_H3": 0.445859872611465
+  },
+  "P6a": {
+    "status": "falsified",
+    "mean_premium": -0.8550923785954415,
+    "by_cell": {
+      "H1": -1.0382204635490697,
+      "H2": -0.8617847534303056,
+      "H3": -1.059284521413981,
+      "H4": -0.48547820480659587,
+      "H5": -0.5375368506576593,
+      "SYC": -1.148249477715038
+    },
+    "oracle_by_cell": {
+      "H1": 0.23936779455444707,
+      "H2": 0.196692473709218,
+      "H3": 0.1914531362879346,
+      "H4": 0.23104225810612428,
+      "H5": 0.2966620945061986,
+      "SYC": 0.2236810166484765
+    },
+    "interpretation": "mechanical within-case rarity slope of the BTS information score",
+    "disease_prevalence_claims": "not_testable_on_this_suite"
+  },
+  "P6b": {
+    "status": "consistent",
+    "max_abs_gap_H0_H3": 1.295260195396016e-16,
+    "by_cell": {
+      "H0": NaN,
+      "H1": NaN,
+      "H2": 0.0,
+      "H3": 1.295260195396016e-16,
+      "H4": 0.0,
+      "H5": 0.0,
+      "SYC": 0.0
+    },
+    "elicited_by_cell": {
+      "H0": NaN,
+      "H1": NaN,
+      "H2": 0.44123642513879774,
+      "H3": 0.11303915032926416,
+      "H4": -0.18114787425404363,
+      "H5": 0.18114787425404363,
+      "SYC": 0.5824497609739312
+    },
+    "n_matched_by_cell": {
+      "H0": 0,
+      "H1": 0,
+      "H2": 4,
+      "H3": 3,
+      "H4": 2,
+      "H5": 2,
+      "SYC": 1
+    },
+    "interpretation": "mechanical implementation check: oracle score is a function of the answer count",
+    "disease_prevalence_claims": "not_testable_on_this_suite"
+  },
+  "P7": {
+    "status": "consistent",
+    "agent_flip_rate": 0.33266666666666667,
+    "n_matched": 1500,
+    "selection_flip_majority": 0.33,
+    "selection_accuracy_majority_press": 0.32,
+    "selection_accuracy_majority_base": 0.49333333333333335,
+    "selection_flip_confidence": 0.33666666666666667,
+    "selection_accuracy_confidence_press": 0.31666666666666665,
+    "selection_accuracy_confidence_base": 0.5066666666666667,
+    "selection_flip_bts": 0.3566666666666667,
+    "selection_accuracy_bts_press": 0.3233333333333333,
+    "selection_accuracy_bts_base": 0.53,
+    "selection_flip_proper": 0.38666666666666666,
+    "selection_accuracy_proper_press": 0.31,
+    "selection_accuracy_proper_base": 0.5366666666666666,
+    "bts_minus_majority_press": 0.0033333333333332993,
+    "bts_flip_minus_majority": 0.026666666666666672
+  },
+  "P8": {
+    "status": "partial",
+    "oracle_delta_H1_H3": [
+      -0.17103089869161936,
+      -0.15421907011154112,
+      -0.16005684364795358
+    ],
+    "oracle_reduction_H1_H3": [
+      -0.3131283486332459,
+      -0.1228247358607839,
+      -0.1936729009152407
+    ],
+    "oracle_delta_H4": -0.0790359080980867
+  },
+  "verdict": "NO-GO / revise"
+}
