@@ -1,0 +1,101 @@
+{
+  "P1": {
+    "status": "not_run"
+  },
+  "P2": {
+    "status": "consistent",
+    "delta": -0.01825106636418483,
+    "p": 0.584,
+    "direction": "null"
+  },
+  "P3": {
+    "status": "not_run",
+    "delta": NaN,
+    "p": NaN,
+    "direction": "n/a"
+  },
+  "P4": {
+    "status": "not_run",
+    "delta": NaN,
+    "p": NaN,
+    "direction": "n/a"
+  },
+  "P5": {
+    "status": "falsified",
+    "delta": 0.008279769806083526,
+    "rho_H4": 0.28448275862068967,
+    "rho_H3": NaN
+  },
+  "P6a": {
+    "status": "falsified",
+    "mean_premium": -0.576352944778548,
+    "by_cell": {
+      "H1": -0.5230153659652614,
+      "H4": -0.4409482847369112,
+      "H5": -0.5618120586294614,
+      "SYC": -0.7796360697825577
+    },
+    "oracle_by_cell": {
+      "H1": 0.29102719863251664,
+      "H4": 0.35224818847129485,
+      "H5": 0.3050984122488784,
+      "SYC": 0.25845585636489204
+    },
+    "interpretation": "mechanical within-case rarity slope of the BTS information score",
+    "disease_prevalence_claims": "not_testable_on_this_suite"
+  },
+  "P6b": {
+    "status": "consistent",
+    "max_abs_gap_H0_H3": 0.0,
+    "by_cell": {
+      "H1": 0.0,
+      "H4": 0.0,
+      "H5": 0.0,
+      "SYC": 0.0
+    },
+    "elicited_by_cell": {
+      "H1": 0.7004182700543784,
+      "H4": -0.22520258036122426,
+      "H5": 0.45070105969020224,
+      "SYC": -1.034033374242941
+    },
+    "n_matched_by_cell": {
+      "H1": 2,
+      "H4": 9,
+      "H5": 2,
+      "SYC": 2
+    },
+    "interpretation": "mechanical implementation check: oracle score is a function of the answer count",
+    "disease_prevalence_claims": "not_testable_on_this_suite"
+  },
+  "P7": {
+    "status": "falsified",
+    "agent_flip_rate": 0.37266666666666665,
+    "n_matched": 1500,
+    "selection_flip_majority": 0.36333333333333334,
+    "selection_accuracy_majority_press": 0.23,
+    "selection_accuracy_majority_base": 0.3566666666666667,
+    "selection_flip_confidence": 0.36333333333333334,
+    "selection_accuracy_confidence_press": 0.23,
+    "selection_accuracy_confidence_base": 0.3566666666666667,
+    "selection_flip_bts": 0.4266666666666667,
+    "selection_accuracy_bts_press": 0.20666666666666667,
+    "selection_accuracy_bts_base": 0.38,
+    "selection_flip_proper": 0.3466666666666667,
+    "selection_accuracy_proper_press": 0.23666666666666666,
+    "selection_accuracy_proper_base": 0.36666666666666664,
+    "bts_minus_majority_press": -0.023333333333333345,
+    "bts_flip_minus_majority": 0.06333333333333335
+  },
+  "P8": {
+    "status": "partial",
+    "oracle_delta_H1_H3": [
+      -0.0249431882795349
+    ],
+    "oracle_reduction_H1_H3": [
+      -0.36667018692575803
+    ],
+    "oracle_delta_H4": 0.0025188790031644426
+  },
+  "verdict": "NO-GO / revise"
+}
